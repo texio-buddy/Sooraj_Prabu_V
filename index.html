@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V. Sooraj Prabu | Assassin's Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+    </script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    gold: { 400: '#c8a84e', 500: '#a88b2a', 600: '#8b6914', 700: '#6b4f0e' },
+                    ash: { bg: '#0a0a0a', card: '#141414', surface: '#111111', red: '#8b0000', parchment: '#e8e0d0', muted: '#8a8070', border: 'rgba(200,168,78,0.15)' }
+                },
+                fontFamily: { cinzel: ['Cinzel','serif'], inter: ['Inter','sans-serif'] }
+            }
+        }
+    }
+    </script>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; cursor:none; }
+        ::selection { background: rgba(200,168,78,0.3); color: #e8e0d0; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #8b6914; border-radius: 3px; }
+        body { background: #0a0a0a; color: #e8e0d0; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        body.eagle-vision { filter: hue-rotate(200deg) brightness(1.1) saturate(0.6); }
+        body.eagle-vision .ev-hide { opacity: 0 !important; }
+        body.eagle-vision .ev-show { opacity: 1 !important; }
+
+        /* Preloader */
+        #preloader { position:fixed; inset:0; z-index:100; background:#0a0a0a; display:flex; flex-direction:column; align-items:center; justify-content:center; transition: opacity 0.8s ease, visibility 0.8s ease; }
+        #preloader.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+        .pre-circle { width:120px; height:120px; border:2px solid transparent; border-top-color:#c8a84e; border-radius:50%; animation: spin 1.5s linear infinite; position:absolute; }
+        .pre-circle:nth-child(2) { width:140px; height:140px; border-top-color:transparent; border-right-color:rgba(200,168,78,0.3); animation-direction:reverse; animation-duration:2s; }
+        .pre-letter { font-family:'Cinzel',serif; font-size:72px; font-weight:900; color:#c8a84e; text-shadow: 0 0 40px rgba(200,168,78,0.5); animation: pulse-glow 2s ease-in-out infinite; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        @keyframes pulse-glow { 0%,100%{ text-shadow:0 0 20px rgba(200,168,78,0.3); } 50%{ text-shadow:0 0 60px rgba(200,168,78,0.8), 0 0 100px rgba(200,168,78,0.3); } }
+        .pre-text { font-family:'Cinzel',serif; font-size:11px; letter-spacing:6px; color:#8a8070; margin-top:40px; text-transform:uppercase; }
+        .pre-bar { width:200px; height:1px; background:rgba(200,168,78,0.2); margin-top:16px; position:relative; overflow:hidden; }
+        .pre-bar-fill { height:100%; background:#c8a84e; width:0%; animation: fill-bar 2.5s ease-in-out forwards; }
+        @keyframes fill-bar { to { width:100%; } }
+
+        /* Custom Cursor */
+        #cursor { position:fixed; z-index:9999; pointer-events:none; transition: transform 0.1s ease; }
+        .cursor-cross { width:32px; height:32px; }
+        .cursor-cross line { stroke:#c8a84e; stroke-width:1.5; }
+        .cursor-dot { position:fixed; z-index:9999; width:4px; height:4px; background:#c8a84e; border-radius:50%; pointer-events:none; transition: transform 0.05s ease; box-shadow: 0 0 8px rgba(200,168,78,0.6); }
+        #cursor.hovering { transform:scale(1.8) rotate(45deg); }
+
+        /* 3D Canvas */
+        #three-canvas { position:fixed; inset:0; z-index:0; }
+
+        /* Blade Slash Effect */
+        .blade-slash { position:fixed; z-index:90; pointer-events:none; width:80px; height:2px; background:linear-gradient(90deg, transparent, #c8a84e, transparent); transform-origin:center; animation: slash 0.4s ease-out forwards; }
+        @keyframes slash { 0%{ opacity:1; transform:rotate(var(--angle)) scaleX(0); } 50%{ opacity:1; transform:rotate(var(--angle)) scaleX(1.5); } 100%{ opacity:0; transform:rotate(var(--angle)) scaleX(2); } }
+
+        /* Section Divider */
+        .section-divider { width:100%; height:40px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+        .section-divider::before { content:''; width:60%; max-width:400px; height:1px; background:linear-gradient(90deg, transparent, rgba(200,168,78,0.4), transparent); }
+
+        /* Section Number */
+        .section-num { font-family:'Cinzel',serif; font-size:12px; letter-spacing:4px; color:#8b6914; text-transform:uppercase; }
+        .section-title { font-family:'Cinzel',serif; font-weight:700; line-height:1.1; color:#e8e0d0; }
+
+        /* Glowing Border Card */
+        .glow-card { background:rgba(20,20,20,0.8); border:1px solid rgba(200,168,78,0.1); backdrop-filter:blur(12px); transition: all 0.5s ease; position:relative; overflow:hidden; }
+        .glow-card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg, rgba(200,168,78,0.05), transparent 50%); opacity:0; transition:opacity 0.5s; }
+        .glow-card:hover::before { opacity:1; }
+        .glow-card:hover { border-color:rgba(200,168,78,0.3); transform:translateY(-4px); box-shadow:0 20px 40px rgba(0,0,0,0.3), 0 0 30px rgba(200,168,78,0.05); }
+
+        /* Skill Bar */
+        .skill-bar-bg { height:3px; background:rgba(200,168,78,0.1); border-radius:2px; overflow:hidden; }
+        .skill-bar-fill { height:100%; background:linear-gradient(90deg, #8b6914, #c8a84e); border-radius:2px; width:0%; transition: width 1.5s ease; box-shadow:0 0 8px rgba(200,168,78,0.4); }
+
+        /* Timeline */
+        .timeline-line { position:absolute; left:50%; top:0; bottom:0; width:1px; background:rgba(200,168,78,0.2); transform:translateX(-50%); }
+        .timeline-dot { width:12px; height:12px; border:2px solid #c8a84e; background:#0a0a0a; border-radius:50%; position:absolute; left:50%; transform:translateX(-50%); z-index:2; transition: all 0.3s; }
+        .timeline-dot.active { background:#c8a84e; box-shadow:0 0 20px rgba(200,168,78,0.6); }
+
+        /* Wind Lines */
+        .wind-line { position:fixed; height:1px; background:linear-gradient(90deg, transparent, rgba(200,168,78,0.15), transparent); z-index:1; pointer-events:none; animation: wind-blow linear forwards; }
+        @keyframes wind-blow { 0%{ transform:translateX(-100%); opacity:0; } 10%{ opacity:1; } 90%{ opacity:1; } 100%{ transform:translateX(100vw); opacity:0; } }
+
+        /* Eagle Vision Button */
+        .ev-btn { position:relative; width:36px; height:36px; display:flex; align-items:center; justify-content:center; border:1px solid rgba(200,168,78,0.3); border-radius:50%; transition:all 0.3s; background:transparent; color:#c8a84e; }
+        .ev-btn:hover { border-color:#c8a84e; box-shadow:0 0 20px rgba(200,168,78,0.3); }
+        .ev-btn.active { background:rgba(200,168,78,0.2); box-shadow:0 0 30px rgba(100,180,255,0.3); border-color:rgba(100,180,255,0.5); color:#64b4ff; }
+
+        /* Nav */
+        #navbar { transition: all 0.4s ease; }
+        #navbar.scrolled { background:rgba(10,10,10,0.9); backdrop-filter:blur(16px); border-bottom:1px solid rgba(200,168,78,0.1); }
+
+        /* Seal Stamp */
+        .seal { width:80px; height:80px; border:3px solid #8b0000; border-radius:50%; display:flex; align-items:center; justify-content:center; transform:rotate(-15deg); opacity:0.8; }
+        .seal-text { font-family:'Cinzel',serif; font-size:8px; color:#8b0000; text-align:center; letter-spacing:1px; line-height:1.3; }
+
+        /* Mobile Menu */
+        #mobile-menu { position:fixed; inset:0; z-index:45; background:rgba(10,10,10,0.98); backdrop-filter:blur(20px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:32px; opacity:0; visibility:hidden; transition: all 0.4s ease; }
+        #mobile-menu.open { opacity:1; visibility:visible; }
+        #mobile-menu a { font-family:'Cinzel',serif; font-size:20px; color:#8a8070; transition:color 0.3s; text-decoration:none; }
+        #mobile-menu a:hover { color:#c8a84e; }
+
+        /* Hero Scroll Indicator */
+        .scroll-indicator { animation: bounce-down 2s ease-in-out infinite; }
+        @keyframes bounce-down { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(8px); } }
+
+        /* Ghost of Tsushima ink divider */
+        .ink-divider { width:200px; height:2px; background:linear-gradient(90deg, transparent, rgba(200,168,78,0.5) 30%, rgba(200,168,78,0.5) 70%, transparent); position:relative; margin:0 auto; }
+        .ink-divider::before { content:''; position:absolute; top:-1px; left:20%; right:20%; height:4px; background:rgba(200,168,78,0.15); filter:blur(2px); }
+
+        @media (max-width:768px) {
+            .timeline-line { left:20px; }
+            .timeline-dot { left:20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div id="preloader">
+    <div style="position:relative;display:flex;align-items:center;justify-content:center;">
+        <div class="pre-circle"></div>
+        <div class="pre-circle"></div>
+        <span class="pre-letter">A</span>
+    </div>
+    <div class="pre-text">Initiating Eagle Vision</div>
+    <div class="pre-bar"><div class="pre-bar-fill"></div></div>
+</div>
+
+<!-- CUSTOM CURSOR -->
+<svg id="cursor" class="cursor-cross" viewBox="0 0 32 32" fill="none">
+    <line x1="16" y1="4" x2="16" y2="12"/><line x1="16" y1="20" x2="16" y2="28"/>
+    <line x1="4" y1="16" x2="12" y2="16"/><line x1="20" y1="16" x2="28" y2="16"/>
+    <circle cx="16" cy="16" r="6" stroke-dasharray="3 3"/>
+</svg>
+<div class="cursor-dot" id="cursor-dot"></div>
+
+<!-- 3D CANVAS -->
+<canvas id="three-canvas"></canvas>
+
+<!-- MOBILE MENU -->
+<div id="mobile-menu">
+    <a href="#about" onclick="closeMobile()">The Creed</a>
+    <a href="#education" onclick="closeMobile()">Genetic Memory</a>
+    <a href="#skills" onclick="closeMobile()">The Arsenal</a>
+    <a href="#certifications" onclick="closeMobile()">Marks</a>
+    <a href="#interests" onclick="closeMobile()">Missions</a>
+    <a href="#contact" onclick="closeMobile()">Dead Drop</a>
+</div>
+
+<!-- CONTENT -->
+<div id="content" style="position:relative; z-index:10;">
+
+    <!-- NAVIGATION -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-40 px-6 py-4">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <a href="#" class="flex items-center gap-3 no-underline">
+                <div style="width:32px;height:32px;border:1.5px solid #c8a84e;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                    <span class="font-cinzel text-gold-400 text-sm font-bold">A</span>
+                </div>
+                <span class="font-cinzel text-ash-parchment text-sm tracking-widest hidden sm:block ev-hide">SOORAJ PRABU</span>
+            </a>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#about" class="text-ash-muted text-xs tracking-widest uppercase no-underline hover:text-gold-400 transition-colors duration-300 ev-hide">Creed</a>
+                <a href="#education" class="text-ash-muted text-xs tracking-widest uppercase no-underline hover:text-gold-400 transition-colors duration-300 ev-hide">Memory</a>
+                <a href="#skills" class="text-ash-muted text-xs tracking-widest uppercase no-underline hover:text-gold-400 transition-colors duration-300 ev-hide">Arsenal</a>
+                <a href="#interests" class="text-ash-muted text-xs tracking-widest uppercase no-underline hover:text-gold-400 transition-colors duration-300 ev-hide">Missions</a>
+                <a href="#contact" class="text-ash-muted text-xs tracking-widest uppercase no-underline hover:text-gold-400 transition-colors duration-300 ev-hide">Contact</a>
+                <button class="ev-btn" id="ev-toggle" title="Eagle Vision">
+                    <i data-lucide="eye" style="width:16px;height:16px;"></i>
+                </button>
+            </div>
+            <div class="flex md:hidden items-center gap-4">
+                <button class="ev-btn" id="ev-toggle-mobile" title="Eagle Vision">
+                    <i data-lucide="eye" style="width:16px;height:16px;"></i>
+                </button>
+                <button id="menu-btn" class="text-gold-400" style="cursor:none;background:none;border:none;">
+                    <i data-lucide="menu" style="width:24px;height:24px;"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section id="hero" class="min-h-screen flex flex-col items-center justify-center px-6 relative">
+        <div class="text-center max-w-4xl">
+            <div class="section-num mb-6 opacity-0" id="hero-sub">Identity Revealed</div>
+            <h1 class="font-cinzel font-bold text-5xl md:text-7xl lg:text-8xl tracking-tight text-ash-parchment mb-6 opacity-0" id="hero-name">
+                V. SOORAJ<br><span class="text-gold-400">PRABU</span>
+            </h1>
+            <div class="ink-divider mb-8 opacity-0" id="hero-line"></div>
+            <p class="text-ash-muted text-base md:text-lg max-w-xl mx-auto mb-4 opacity-0" id="hero-tagline">
+                Computer Science Engineer &mdash; Assassin of Code
+            </p>
+            <p class="font-cinzel text-gold-600 text-xs tracking-[6px] uppercase opacity-0" id="hero-creed">
+                Nothing is true, everything is permitted
+            </p>
+        </div>
+        <div class="absolute bottom-10 scroll-indicator opacity-0" id="hero-scroll">
+            <i data-lucide="chevron-down" style="width:24px;height:24px;color:#8b6914;"></i>
+        </div>
+        <!-- Eagle Vision Hidden Message -->
+        <p class="ev-show absolute bottom-24 font-cinzel text-xs tracking-widest text-blue-300 opacity-0" style="transition:opacity 0.5s;">
+            ⟐ TARGET ACQUIRED ⟐
+        </p>
+    </section>
+
+    <!-- ABOUT / THE CREED -->
+    <section id="about" class="py-24 md:py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="section-num mb-4">I</div>
+            <h2 class="section-title text-3xl md:text-5xl mb-4">The Creed</h2>
+            <div class="ink-divider mb-12" style="margin:0 0 48px 0;"></div>
+            <div class="grid md:grid-cols-5 gap-12 items-start">
+                <div class="md:col-span-3">
+                    <div class="glow-card p-8 md:p-10">
+                        <div class="flex items-center gap-3 mb-6">
+                            <i data-lucide="scroll-text" style="width:20px;height:20px;color:#c8a84e;"></i>
+                            <span class="font-cinzel text-sm tracking-widest text-gold-400 uppercase">Career Objective</span>
+                        </div>
+                        <p class="text-ash-parchment text-base leading-relaxed opacity-80">
+                            Ambitious Computer Science & Engineering student seeking an internship opportunity to apply theoretical knowledge, develop practical skills, and contribute to innovative projects. Driven by a deep passion for <span class="text-gold-400">Web Development</span>, <span class="text-gold-400">Game Development</span>, and <span class="text-gold-400">Software Engineering</span> — ready to embrace challenges and deliver excellence.
+                        </p>
+                    </div>
+                </div>
+                <div class="md:col-span-2 space-y-6">
+                    <div class="glow-card p-6">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i data-lucide="map-pin" style="width:16px;height:16px;color:#c8a84e;"></i>
+                            <span class="text-xs tracking-widest text-ash-muted uppercase">Location</span>
+                        </div>
+                        <p class="text-ash-parchment font-cinzel">Madurai, Tamil Nadu</p>
+                    </div>
+                    <div class="glow-card p-6">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i data-lucide="languages" style="width:16px;height:16px;color:#c8a84e;"></i>
+                            <span class="text-xs tracking-widest text-ash-muted uppercase">Languages</span>
+                        </div>
+                        <p class="text-ash-parchment">Tamil &middot; English</p>
+                    </div>
+                    <div class="glow-card p-6 ev-hide">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i data-lucide="calendar" style="width:16px;height:16px;color:#c8a84e;"></i>
+                            <span class="text-xs tracking-widest text-ash-muted uppercase">Declaration</span>
+                        </div>
+                        <p class="text-ash-parchment text-sm">June 15, 2026</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- EDUCATION / GENETIC MEMORY -->
+    <section id="education" class="py-24 md:py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="section-num mb-4">II</div>
+            <h2 class="section-title text-3xl md:text-5xl mb-4">Genetic Memory</h2>
+            <div class="ink-divider mb-16" style="margin:0 0 64px 0;"></div>
+            <div class="relative">
+                <div class="timeline-line hidden md:block"></div>
+                <!-- Timeline Item -->
+                <div class="relative md:flex items-center mb-16">
+                    <div class="timeline-dot hidden md:block" style="top:30px;"></div>
+                    <div class="md:w-1/2 md:pr-16 md:text-right">
+                        <div class="glow-card p-8">
+                            <span class="font-cinzel text-gold-600 text-sm tracking-widest">2022 — 2026</span>
+                            <h3 class="font-cinzel text-xl md:text-2xl text-ash-parchment mt-3 mb-2">Bachelor of Engineering</h3>
+                            <p class="text-gold-400 text-sm mb-3">Computer Science & Engineering</p>
+                            <p class="text-ash-muted text-sm">Pursuing undergraduate degree with focus on core computer science fundamentals, software development practices, and emerging technologies.</p>
+                            <div class="mt-4 pt-4 border-t border-ash-border">
+                                <span class="text-xs tracking-widest text-ash-muted uppercase">Status</span>
+                                <span class="ml-3 text-gold-400 text-sm font-medium">Currently Pursuing</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2"></div>
+                </div>
+                <!-- HSC -->
+                <div class="relative md:flex items-center mb-16">
+                    <div class="timeline-dot hidden md:block" style="top:30px;"></div>
+                    <div class="md:w-1/2"></div>
+                    <div class="md:w-1/2 md:pl-16">
+                        <div class="glow-card p-8">
+                            <span class="font-cinzel text-gold-600 text-sm tracking-widest">2020 — 2022</span>
+                            <h3 class="font-cinzel text-xl md:text-2xl text-ash-parchment mt-3 mb-2">Higher Secondary</h3>
+                            <p class="text-gold-400 text-sm mb-3">Computer Science Group</p>
+                            <p class="text-ash-muted text-sm">Completed higher secondary education with Computer Science, laying the foundation for a career in technology and engineering.</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- SSLC -->
+                <div class="relative md:flex items-center">
+                    <div class="timeline-dot hidden md:block" style="top:30px;"></div>
+                    <div class="md:w-1/2 md:pr-16 md:text-right">
+                        <div class="glow-card p-8">
+                            <span class="font-cinzel text-gold-600 text-sm tracking-widest">2020</span>
+                            <h3 class="font-cinzel text-xl md:text-2xl text-ash-parchment mt-3 mb-2">Secondary Education</h3>
+                            <p class="text-gold-400 text-sm mb-3">SSLC</p>
+                            <p class="text-ash-muted text-sm">Completed secondary schooling with strong academic performance, building early interest in science and mathematics.</p>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- SKILLS / THE ARSENAL -->
+    <section id="skills" class="py-24 md:py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="section-num mb-4">III</div>
+            <h2 class="section-title text-3xl md:text-5xl mb-4">The Arsenal</h2>
+            <div class="ink-divider mb-16" style="margin:0 0 64px 0;"></div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="skills-grid">
+                <!-- Skill Cards -->
+                <div class="glow-card p-6 skill-card">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-gold-600/10 border border-gold-600/20 flex items-center justify-center"><i data-lucide="code-2" style="width:18px;height:18px;color:#c8a84e;"></i></div>
+                        <div><h4 class="font-cinzel text-ash-parchment text-sm">Java</h4><span class="text-xs text-ash-muted">Language</span></div>
+                    </div>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="80"></div></div>
+                </div>
+                <div class="glow-card p-6 skill-card">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-gold-600/10 border border-gold-600/20 flex items-center justify-center"><i data-lucide="terminal" style="width:18px;height:18px;color:#c8a84e;"></i></div>
+                        <div><h4 class="font-cinzel text-ash-parchment text-sm">Python</h4><span class="text-xs text-ash-muted">Language</span></div>
+                    </div>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="75"></div></div>
+                </div>
+                <div class="glow-card p-6 skill-card">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-gold-600/10 border border-gold-600/20 flex items-center justify-center"><i data-lucide="cpu" style="width:18px;height:18px;color:#c8a84e;"></i></div>
+                        <div><h4 class="font-cinzel text-ash-parchment text-sm">C Programming</h4><span class="text-xs text-ash-muted">Language</span></div>
+                    </div>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="70"></div></div>
+                </div>
+                <div class="glow-card p-6 skill-card">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-gold-600/10 border border-gold-600/20 flex items-center justify-center"><i data-lucide="globe" style="width:18px;height:18px;color:#c8a84e;"></i></div>
+                        <div><h4 class="font-cinzel text-ash-parchment text-sm">HTML / CSS</h4><span class="text-xs text-ash-muted">Web</span></div>
+                    </div>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="85"></div></div>
+                </div>
+                <div class="glow-card p-6 skill-card">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-gold-600/10 border border-gold-600/20 flex items-center justify-center"><i data-lucide="zap" style="width:18px;height:18px;color:#c8a84e;"></i></div>
+                        <div><h4 class="font-cinzel text-ash-parchment text-sm">JavaScript</h4><span class="text-xs text-ash-muted">Web</span></div>
+                    </div>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="65"></div></div>
+                </div>
+                <div class="glow-card p-6 skill-card">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-gold-600/10 border border-gold-600/20 flex items-center justify-center"><i data-lucide="brain" style="width:18px;height:18px;color:#c8a84e;"></i></div>
+                        <div><h4 class="font-cinzel text-ash-parchment text-sm">Deep Learning</h4><span class="text-xs text-ash-muted">AI / ML</span></div>
+                    </div>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="55"></div></div>
+                </div>
+                <div class="glow-card p-6 skill-card">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-gold-600/10 border border-gold-600/20 flex items-center justify-center"><i data-lucide="puzzle" style="width:18px;height:18px;color:#c8a84e;"></i></div>
+                        <div><h4 class="font-cinzel text-ash-parchment text-sm">Problem Solving</h4><span class="text-xs text-ash-muted">Core</span></div>
+                    </div>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="80"></div></div>
+                </div>
+                <div class="glow-card p-6 skill-card">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-gold-600/10 border border-gold-600/20 flex items-center justify-center"><i data-lucide="monitor" style="width:18px;height:18px;color:#c8a84e;"></i></div>
+                        <div><h4 class="font-cinzel text-ash-parchment text-sm">Computer Fundamentals</h4><span class="text-xs text-ash-muted">Core</span></div>
+                    </div>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="85"></div></div>
+                </div>
+                <div class="glow-card p-6 skill-card">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-gold-600/10 border border-gold-600/20 flex items-center justify-center"><i data-lucide="file-text" style="width:18px;height:18px;color:#c8a84e;"></i></div>
+                        <div><h4 class="font-cinzel text-ash-parchment text-sm">Microsoft Office</h4><span class="text-xs text-ash-muted">Tools</span></div>
+                    </div>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="90"></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- CERTIFICATIONS / MARKS -->
+    <section id="certifications" class="py-24 md:py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="section-num mb-4">IV</div>
+            <h2 class="section-title text-3xl md:text-5xl mb-4">Marks of Distinction</h2>
+            <div class="ink-divider mb-16" style="margin:0 0 64px 0;"></div>
+            <div class="max-w-2xl mx-auto">
+                <div class="glow-card p-8 md:p-10 relative">
+                    <div class="flex flex-col md:flex-row items-start gap-8">
+                        <div class="seal flex-shrink-0">
+                            <div class="seal-text">NPTEL<br>CERTIFIED</div>
+                        </div>
+                        <div class="flex-1">
+                            <span class="font-cinzel text-gold-600 text-xs tracking-widest uppercase">Certification</span>
+                            <h3 class="font-cinzel text-2xl text-ash-parchment mt-2 mb-3">Deep Learning</h3>
+                            <p class="text-ash-muted text-sm mb-4">NPTEL — Indian Institute of Technology Ropar</p>
+                            <div class="flex items-center gap-6">
+                                <div>
+                                    <span class="text-xs text-ash-muted uppercase tracking-wider">Score</span>
+                                    <p class="font-cinzel text-gold-400 text-2xl font-bold">58<span class="text-base">%</span></p>
+                                </div>
+                                <div class="h-10 w-px bg-ash-border"></div>
+                                <div>
+                                    <span class="text-xs text-ash-muted uppercase tracking-wider">Status</span>
+                                    <p class="text-green-400 text-sm font-medium mt-1">✓ Verified</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- INTERESTS / ACTIVE MISSIONS -->
+    <section id="interests" class="py-24 md:py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="section-num mb-4">V</div>
+            <h2 class="section-title text-3xl md:text-5xl mb-4">Active Missions</h2>
+            <div class="ink-divider mb-16" style="margin:0 0 64px 0;"></div>
+            <div class="grid sm:grid-cols-2 gap-6" id="missions-grid">
+                <div class="glow-card p-8 mission-card group">
+                    <div class="flex items-start justify-between mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-gold-600/10 border border-gold-600/20 flex items-center justify-center group-hover:bg-gold-600/20 transition-colors">
+                            <i data-lucide="globe" style="width:22px;height:22px;color:#c8a84e;"></i>
+                        </div>
+                        <span class="text-xs font-mono text-ash-muted ev-hide">MISSION_01</span>
+                    </div>
+                    <h3 class="font-cinzel text-xl text-ash-parchment mb-3">Web Development</h3>
+                    <p class="text-ash-muted text-sm leading-relaxed">Building responsive, modern web applications with clean architecture and seamless user experiences.</p>
+                </div>
+                <div class="glow-card p-8 mission-card group">
+                    <div class="flex items-start justify-between mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-gold-600/10 border border-gold-600/20 flex items-center justify-center group-hover:bg-gold-600/20 transition-colors">
+                            <i data-lucide="layout" style="width:22px;height:22px;color:#c8a84e;"></i>
+                        </div>
+                        <span class="text-xs font-mono text-ash-muted ev-hide">MISSION_02</span>
+                    </div>
+                    <h3 class="font-cinzel text-xl text-ash-parchment mb-3">Front-End Development</h3>
+                    <p class="text-ash-muted text-sm leading-relaxed">Crafting interactive interfaces with attention to detail, animation, and pixel-perfect design implementation.</p>
+                </div>
+                <div class="glow-card p-8 mission-card group">
+                    <div class="flex items-start justify-between mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-gold-600/10 border border-gold-600/20 flex items-center justify-center group-hover:bg-gold-600/20 transition-colors">
+                            <i data-lucide="gamepad-2" style="width:22px;height:22px;color:#c8a84e;"></i>
+                        </div>
+                        <span class="text-xs font-mono text-ash-muted ev-hide">MISSION_03</span>
+                    </div>
+                    <h3 class="font-cinzel text-xl text-ash-parchment mb-3">Game Development</h3>
+                    <p class="text-ash-muted text-sm leading-relaxed">Exploring game mechanics, world-building, and interactive storytelling through code and creativity.</p>
+                </div>
+                <div class="glow-card p-8 mission-card group">
+                    <div class="flex items-start justify-between mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-gold-600/10 border border-gold-600/20 flex items-center justify-center group-hover:bg-gold-600/20 transition-colors">
+                            <i data-lucide="box" style="width:22px;height:22px;color:#c8a84e;"></i>
+                        </div>
+                        <span class="text-xs font-mono text-ash-muted ev-hide">MISSION_04</span>
+                    </div>
+                    <h3 class="font-cinzel text-xl text-ash-parchment mb-3">Software Development</h3>
+                    <p class="text-ash-muted text-sm leading-relaxed">Designing robust software solutions with scalable architecture, clean code principles, and efficient algorithms.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- STRENGTHS / ASSASSIN TRAITS -->
+    <section id="strengths" class="py-24 md:py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="section-num mb-4">VI</div>
+            <h2 class="section-title text-3xl md:text-5xl mb-4">Assassin Traits</h2>
+            <div class="ink-divider mb-16" style="margin:0 0 64px 0;"></div>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="traits-grid">
+                <div class="glow-card p-6 text-center trait-card group relative overflow-hidden">
+                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-5 transition-opacity duration-500">
+                        <span class="font-cinzel text-[120px] font-black text-gold-400">A</span>
+                    </div>
+                    <i data-lucide="zap" style="width:20px;height:20px;color:#c8a84e;margin:0 auto 12px;display:block;"></i>
+                    <p class="font-cinzel text-sm text-ash-parchment relative z-10">Quick Learner</p>
+                </div>
+                <div class="glow-card p-6 text-center trait-card group relative overflow-hidden">
+                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-5 transition-opacity duration-500">
+                        <span class="font-cinzel text-[120px] font-black text-gold-400">A</span>
+                    </div>
+                    <i data-lucide="refresh-cw" style="width:20px;height:20px;color:#c8a84e;margin:0 auto 12px;display:block;"></i>
+                    <p class="font-cinzel text-sm text-ash-parchment relative z-10">Adaptable</p>
+                </div>
+                <div class="glow-card p-6 text-center trait-card group relative overflow-hidden">
+                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-5 transition-opacity duration-500">
+                        <span class="font-cinzel text-[120px] font-black text-gold-400">A</span>
+                    </div>
+                    <i data-lucide="users" style="width:20px;height:20px;color:#c8a84e;margin:0 auto 12px;display:block;"></i>
+                    <p class="font-cinzel text-sm text-ash-parchment relative z-10">Team Player</p>
+                </div>
+                <div class="glow-card p-6 text-center trait-card group relative overflow-hidden">
+                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-5 transition-opacity duration-500">
+                        <span class="font-cinzel text-[120px] font-black text-gold-400">A</span>
+                    </div>
+                    <i data-lucide="flame" style="width:20px;height:20px;color:#c8a84e;margin:0 auto 12px;display:block;"></i>
+                    <p class="font-cinzel text-sm text-ash-parchment relative z-10">Self-Motivated</p>
+                </div>
+                <div class="glow-card p-6 text-center trait-card group relative overflow-hidden">
+                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-5 transition-opacity duration-500">
+                        <span class="font-cinzel text-[120px] font-black text-gold-400">A</span>
+                    </div>
+                    <i data-lucide="message-circle" style="width:20px;height:20px;color:#c8a84e;margin:0 auto 12px;display:block;"></i>
+                    <p class="font-cinzel text-sm text-ash-parchment relative z-10">Good Communication</p>
+                </div>
+                <div class="glow-card p-6 text-center trait-card group relative overflow-hidden">
+                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-5 transition-opacity duration-500">
+                        <span class="font-cinzel text-[120px] font-black text-gold-400">A</span>
+                    </div>
+                    <i data-lucide="clock" style="width:20px;height:20px;color:#c8a84e;margin:0 auto 12px;display:block;"></i>
+                    <p class="font-cinzel text-sm text-ash-parchment relative z-10">Time Management</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- CONTACT / DEAD DROP -->
+    <section id="contact" class="py-24 md:py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="section-num mb-4">VII</div>
+            <h2 class="section-title text-3xl md:text-5xl mb-4">Dead Drop</h2>
+            <div class="ink-divider mb-16" style="margin:0 0 64px 0;"></div>
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <p class="text-ash-muted text-base leading-relaxed mb-8">
+                        Every assassin needs a secure channel. Whether it's a mission proposal, collaboration opportunity, or a whispered secret — leave your message at this dead drop.
+                    </p>
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-lg bg-gold-600/10 border border-gold-600/20 flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="mail" style="width:16px;height:16px;color:#c8a84e;"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs text-ash-muted uppercase tracking-wider">Cipher Channel</span>
+                                <p class="text-ash-parchment text-sm">soorajprabu@email.com</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-lg bg-gold-600/10 border border-gold-600/20 flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="phone" style="width:16px;height:16px;color:#c8a84e;"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs text-ash-muted uppercase tracking-wider">Signal</span>
+                                <p class="text-ash-parchment text-sm">+91 XXXXX XXXXX</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-lg bg-gold-600/10 border border-gold-600/20 flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="map-pin" style="width:16px;height:16px;color:#c8a84e;"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs text-ash-muted uppercase tracking-wider">Territory</span>
+                                <p class="text-ash-parchment text-sm">Madurai, Tamil Nadu, India</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="glow-card p-8">
+                    <form onsubmit="handleSubmit(event)" class="space-y-6">
+                        <div>
+                            <label class="text-xs text-ash-muted uppercase tracking-wider block mb-2">Codename</label>
+                            <input type="text" required class="w-full bg-ash-bg border border-ash-border rounded-lg px-4 py-3 text-ash-parchment text-sm focus:outline-none focus:border-gold-400 transition-colors" placeholder="Your name" style="cursor:none;">
+                        </div>
+                        <div>
+                            <label class="text-xs text-ash-muted uppercase tracking-wider block mb-2">Return Channel</label>
+                            <input type="email" required class="w-full bg-ash-bg border border-ash-border rounded-lg px-4 py-3 text-ash-parchment text-sm focus:outline-none focus:border-gold-400 transition-colors" placeholder="Your email" style="cursor:none;">
+                        </div>
+                        <div>
+                            <label class="text-xs text-ash-muted uppercase tracking-wider block mb-2">Encrypted Message</label>
+                            <textarea rows="4" required class="w-full bg-ash-bg border border-ash-border rounded-lg px-4 py-3 text-ash-parchment text-sm focus:outline-none focus:border-gold-400 transition-colors resize-none" placeholder="Your message..." style="cursor:none;"></textarea>
+                        </div>
+                        <button type="submit" class="w-full font-cinzel text-sm tracking-widest uppercase py-3 px-6 rounded-lg border border-gold-400 text-gold-400 bg-transparent hover:bg-gold-400 hover:text-ash-bg transition-all duration-300" style="cursor:none;">
+                            Send Message
+                        </button>
+                        <div id="form-success" class="hidden text-center text-green-400 text-sm font-cinzel tracking-wider">
+                            ✓ Message delivered to the dead drop
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-12 px-6 border-t border-ash-border">
+        <div class="max-w-6xl mx-auto text-center">
+            <div class="w-12 h-12 rounded-full border border-gold-600/30 flex items-center justify-center mx-auto mb-6">
+                <span class="font-cinzel text-gold-400 font-bold">A</span>
+            </div>
+            <p class="font-cinzel text-gold-700 text-xs tracking-[4px] uppercase mb-4">Nothing is true, everything is permitted</p>
+            <p class="text-ash-muted text-xs">&copy; 2025 V. Sooraj Prabu &middot; Crafted in the shadows</p>
+        </div>
+    </footer>
+
+</div>
+
+<!-- ==================== THREE.JS 3D SCENE ==================== -->
+<script type="module">
+import * as THREE from 'three';
+
+const canvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.z = 50;
+
+// Create particle texture
+function createParticleTexture(color) {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, color);
+    g.addColorStop(0.3, color.replace('1)', '0.4)'));
+    g.addColorStop(1, color.replace('1)', '0)'));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+}
+
+const goldTexture = createParticleTexture('rgba(200,168,78,1)');
+const blueTexture = createParticleTexture('rgba(100,180,255,1)');
+
+// Particles
+const count = window.innerWidth < 768 ? 500 : 1200;
+const positions = new Float32Array(count * 3);
+const velocities = new Float32Array(count * 3);
+const sizes = new Float32Array(count);
+
+for (let i = 0; i < count; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 120;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 120;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 80;
+    velocities[i * 3] = (Math.random() - 0.5) * 0.02;
+    velocities[i * 3 + 1] = (Math.random() - 0.5) * 0.02;
+    velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.01;
+    sizes[i] = Math.random() * 2 + 0.5;
+}
+
+const geometry = new THREE.BufferGeometry();
+geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+const material = new THREE.PointsMaterial({
+    map: goldTexture,
+    size: 1.5,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true
+});
+
+const particles = new THREE.Points(geometry, material);
+scene.add(particles);
+
+// Mouse tracking
+let mouseX = 0, mouseY = 0;
+document.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+// Eagle vision color change
+window.changeParticleColor = function(isEagleVision) {
+    material.map = isEagleVision ? blueTexture : goldTexture;
+    material.needsUpdate = true;
+};
+
+// Animation
+function animate() {
+    requestAnimationFrame(animate);
+    const pos = geometry.attributes.position.array;
+    for (let i = 0; i < count; i++) {
+        pos[i * 3] += velocities[i * 3];
+        pos[i * 3 + 1] += velocities[i * 3 + 1];
+        pos[i * 3 + 2] += velocities[i * 3 + 2];
+        // Boundary wrap
+        if (Math.abs(pos[i * 3]) > 60) velocities[i * 3] *= -1;
+        if (Math.abs(pos[i * 3 + 1]) > 60) velocities[i * 3 + 1] *= -1;
+        if (Math.abs(pos[i * 3 + 2]) > 40) velocities[i * 3 + 2] *= -1;
+    }
+    geometry.attributes.position.needsUpdate = true;
+    particles.rotation.y += 0.0005;
+    particles.rotation.x += 0.0002;
+    // Mouse parallax
+    camera.position.x += (mouseX * 5 - camera.position.x) * 0.02;
+    camera.position.y += (-mouseY * 5 - camera.position.y) * 0.02;
+    camera.lookAt(scene.position);
+    renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+<!-- ==================== MAIN INTERACTIONS ==================== -->
+<script>
+// Initialize Lucide Icons
+lucide.createIcons();
+
+// ---- PRELOADER ----
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        document.getElementById('preloader').classList.add('hidden');
+        animateHero();
+    }, 2800);
+});
+
+// ---- CUSTOM CURSOR ----
+const cursor = document.getElementById('cursor');
+const cursorDot = document.getElementById('cursor-dot');
+let cx = 0, cy = 0, dx = 0, dy = 0;
+
+document.addEventListener('mousemove', (e) => {
+    dx = e.clientX; dy = e.clientY;
+    cursorDot.style.left = (e.clientX - 2) + 'px';
+    cursorDot.style.top = (e.clientY - 2) + 'px';
+});
+
+function updateCursor() {
+    cx += (dx - cx) * 0.15;
+    cy += (dy - cy) * 0.15;
+    cursor.style.left = (cx - 16) + 'px';
+    cursor.style.top = (cy - 16) + 'px';
+    requestAnimationFrame(updateCursor);
+}
+updateCursor();
+
+// Hover effect on interactive elements
+document.querySelectorAll('a, button, .glow-card, input, textarea').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+});
+
+// ---- BLADE SLASH ON CLICK ----
+document.addEventListener('click', (e) => {
+    const slash = document.createElement('div');
+    slash.className = 'blade-slash';
+    slash.style.left = (e.clientX - 40) + 'px';
+    slash.style.top = (e.clientY - 1) + 'px';
+    slash.style.setProperty('--angle', (Math.random() * 60 - 30) + 'deg');
+    document.body.appendChild(slash);
+    setTimeout(() => slash.remove(), 500);
+});
+
+// ---- WIND LINES (Ghost of Tsushima inspired) ----
+function createWindLine() {
+    const wind = document.createElement('div');
+    wind.className = 'wind-line';
+    wind.style.top = (Math.random() * 100) + 'vh';
+    wind.style.width = (100 + Math.random() * 200) + 'px';
+    wind.style.animationDuration = (3 + Math.random() * 4) + 's';
+    document.body.appendChild(wind);
+    setTimeout(() => wind.remove(), 7000);
+}
+setInterval(createWindLine, 2000);
+
+// ---- EAGLE VISION TOGGLE ----
+let eagleVisionActive = false;
+function toggleEagleVision() {
+    eagleVisionActive = !eagleVisionActive;
+    document.body.classList.toggle('eagle-vision', eagleVisionActive);
+    document.querySelectorAll('.ev-btn').forEach(b => b.classList.toggle('active', eagleVisionActive));
+    if (window.changeParticleColor) window.changeParticleColor(eagleVisionActive);
+}
+document.getElementById('ev-toggle').addEventListener('click', toggleEagleVision);
+document.getElementById('ev-toggle-mobile').addEventListener('click', toggleEagleVision);
+
+// ---- MOBILE MENU ----
+const mobileMenu = document.getElementById('mobile-menu');
+document.getElementById('menu-btn').addEventListener('click', () => mobileMenu.classList.add('open'));
+function closeMobile() { mobileMenu.classList.remove('open'); }
+
+// ---- NAVBAR SCROLL ----
+window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ---- FORM HANDLER ----
+function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.textContent = 'TRANSMITTING...';
+    btn.disabled = true;
+    setTimeout(() => {
+        btn.textContent = 'SEND MESSAGE';
+        btn.disabled = false;
+        document.getElementById('form-success').classList.remove('hidden');
+        e.target.reset();
+        setTimeout(() => document.getElementById('form-success').classList.add('hidden'), 3000);
+    }, 1500);
+}
+
+// ---- HERO ANIMATION ----
+function animateHero() {
+    const tl = gsap.timeline();
+    tl.to('#hero-sub', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' })
+      .to('#hero-name', { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out' }, '-=0.4')
+      .to('#hero-line', { opacity: 1, width: '100%', duration: 0.8, ease: 'power2.out' }, '-=0.6')
+      .to('#hero-tagline', { opacity: 0.8, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.4')
+      .to('#hero-creed', { opacity: 1, duration: 1, ease: 'power2.out' }, '-=0.3')
+      .to('#hero-scroll', { opacity: 1, duration: 0.6 }, '-=0.2');
+}
+
+// ---- SCROLL ANIMATIONS (GSAP) ----
+gsap.registerPlugin(ScrollTrigger);
+
+// Section headers
+document.querySelectorAll('.section-num, .section-title').forEach(el => {
+    gsap.from(el, { opacity: 0, y: 30, duration: 0.8, ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+    });
+});
+
+// Ink dividers
+document.querySelectorAll('.ink-divider').forEach(el => {
+    gsap.from(el, { opacity: 0, scaleX: 0, duration: 0.8, ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 85%' }
+    });
+});
+
+// Glow cards (About section)
+document.querySelectorAll('#about .glow-card').forEach((card, i) => {
+    gsap.from(card, { opacity: 0, y: 40, duration: 0.8, delay: i * 0.15, ease: 'power2.out',
+        scrollTrigger: { trigger: card, start: 'top 85%' }
+    });
+});
+
+// Timeline items (Education)
+document.querySelectorAll('#education .glow-card').forEach((card, i) => {
+    gsap.from(card, { opacity: 0, x: i % 2 === 0 ? -50 : 50, duration: 1, ease: 'power2.out',
+        scrollTrigger: { trigger: card, start: 'top 80%' }
+    });
+});
+
+// Timeline dots
+document.querySelectorAll('.timeline-dot').forEach((dot, i) => {
+    ScrollTrigger.create({
+        trigger: dot.closest('.relative'),
+        start: 'top 70%',
+        onEnter: () => dot.classList.add('active')
+    });
+});
+
+// Skill cards
+document.querySelectorAll('.skill-card').forEach((card, i) => {
+    gsap.from(card, { opacity: 0, y: 30, scale: 0.95, duration: 0.6, delay: i * 0.08, ease: 'power2.out',
+        scrollTrigger: { trigger: '#skills-grid', start: 'top 70%' }
+    });
+});
+
+// Skill bars fill
+document.querySelectorAll('.skill-bar-fill').forEach(bar => {
+    const w = bar.getAttribute('data-width');
+    ScrollTrigger.create({
+        trigger: bar,
+        start: 'top 90%',
+        onEnter: () => { bar.style.width = w + '%'; }
+    });
+});
+
+// Certification card
+gsap.from('#certifications .glow-card', {
+    opacity: 0, y: 40, scale: 0.95, duration: 1, ease: 'power2.out',
+    scrollTrigger: { trigger: '#certifications .glow-card', start: 'top 80%' }
+});
+
+// Mission cards
+document.querySelectorAll('.mission-card').forEach((card, i) => {
+    gsap.from(card, { opacity: 0, y: 40, duration: 0.8, delay: i * 0.12, ease: 'power2.out',
+        scrollTrigger: { trigger: '#missions-grid', start: 'top 70%' }
+    });
+});
+
+// Trait cards
+document.querySelectorAll('.trait-card').forEach((card, i) => {
+    gsap.from(card, { opacity: 0, scale: 0.8, duration: 0.5, delay: i * 0.08, ease: 'back.out(1.5)',
+        scrollTrigger: { trigger: '#traits-grid', start: 'top 70%' }
+    });
+});
+
+// Contact section
+document.querySelectorAll('#contact .glow-card, #contact > div > div > div').forEach((el, i) => {
+    gsap.from(el, { opacity: 0, y: 30, duration: 0.7, delay: i * 0.1, ease: 'power2.out',
+        scrollTrigger: { trigger: '#contact', start: 'top 70%' }
+    });
+});
+
+// Parallax on hero
+gsap.to('#hero-name', {
+    yPercent: 30, opacity: 0.3,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
+});
+gsap.to('#hero-creed', {
+    yPercent: -20, opacity: 0,
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
+});
+
+// Hide cursor on mobile
+if ('ontouchstart' in window) {
+    cursor.style.display = 'none';
+    cursorDot.style.display = 'none';
+    document.body.style.cursor = 'auto';
+    document.querySelectorAll('*').forEach(el => el.style.cursor = 'auto');
+}
+</script>
+</body>
+</html>
